@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TekTrack – Tzunami Tek Motorcycle Parts Trading</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; }
+  body { margin: 0; background: #F8FAFC; color: #1e293b; }
+  .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+  .topbar { background: #1E293B; color: #fff; padding: 11px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #EA580C; flex-wrap: wrap; gap: 10px; }
+  .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #EA580C; display: inline-block; }
+  .tab-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-pills button { border: none; padding: 6px 13px; border-radius: 16px; font-size: 12px; font-weight: 700; color: #CBD5E1; background: rgba(255,255,255,0.08); cursor: pointer; }
+  .tab-pills button.active { background: #EA580C; color: #fff; }
+  .user-pill { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+
+  .view-switch { display: inline-flex; background: rgba(255,255,255,0.1); border-radius: 16px; padding: 2px; border: 1px solid rgba(255,255,255,0.18); }
+  .view-switch button { border: none; background: transparent; color: #CBD5E1; padding: 4px 10px; border-radius: 14px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .view-switch button.active { background: #EA580C; color: #fff; }
+
+  .logout-btn { background: transparent; border: 1px solid #64748B; color: #E2E8F0; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 700; }
+
+  .main { max-width: 1080px; width: 100%; margin: 0 auto; padding: 20px 18px; flex: 1; }
+  .pg-title { font-size: 20px; font-weight: 700; color: #0F172A; }
+  .pg-sub { font-size: 12.5px; color: #64748b; margin-bottom: 16px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-top: 3px solid #EA580C; border-radius: 8px; padding: 12px 14px; }
+  .kpi-lbl { font-size: 10.5px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+  .kpi-val { font-size: 22px; font-weight: 700; color: #0F172A; margin: 4px 0; }
+  .kpi-sub { font-size: 11px; color: #15803D; }
+
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 14px; overflow-x: auto; }
+  .card-hdr { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .chip-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .chip { padding: 6px 13px; border-radius: 16px; font-size: 12px; font-weight: 700; background: #F1F5F9; color: #334155; border: 1px solid #cbd5e1; cursor: pointer; }
+  .chip.active { background: #FFF7ED; color: #C2410C; border-color: #EA580C; }
+
+  .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .tbl th { background: #F1F5F9; color: #334155; font-weight: 700; padding: 8px 10px; text-align: left; border-bottom: 1.5px solid #cbd5e1; }
+  .tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; text-align: center; }
+  .btn-orange { background: #EA580C; color: #fff; }
+  .btn-slate { background: #1E293B; color: #fff; }
+  .btn-white { background: #fff; color: #1E293B; border: 1px solid #cbd5e1; }
+  .btn-green { background: #15803D; color: #fff; }
+  .btn-red { background: #DC2626; color: #fff; }
+
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+  .p-green { background: #DCFCE7; color: #15803D; }
+  .p-amber { background: #FEF3C7; color: #B45309; }
+  .p-red { background: #FEE2E2; color: #DC2626; }
+  .p-orange { background: #FFEDD5; color: #C2410C; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; }
+
+  /* Mobile Phone Container (Available for ALL 3 roles) */
+  .phone-stage { display: flex; justify-content: center; padding: 20px 12px; }
+  .phone { width: 348px; border: 9px solid #0F172A; border-radius: 26px; overflow: hidden; background: #F8FAFC; display: flex; flex-direction: column; min-height: 575px; max-height: 670px; box-shadow: 0 10px 26px rgba(15,23,42,0.18); }
+  .phone-bar { background: #1E293B; color: #fff; padding: 12px 15px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #EA580C; }
+  .phone-body { padding: 12px; flex: 1; overflow-y: auto; }
+  .phone-nav { background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 6px 4px; }
+  .phone-nav button { background: transparent; border: none; padding: 6px 8px; font-size: 11.5px; font-weight: 700; color: #64748b; cursor: pointer; }
+  .phone-nav button.active { color: #EA580C; }
+  .p-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 11px; margin-bottom: 10px; font-size: 12px; }
+  .step-btn { display: inline-block; width: 32px; height: 32px; line-height: 30px; text-align: center; border: 1px solid #cbd5e1; border-radius: 50%; font-weight: 700; background: #fff; cursor: pointer; font-size: 16px; user-select: none; }
+
+  .toast { position: fixed; bottom: 18px; right: 18px; background: #1E293B; color: #fff; border-left: 4px solid #EA580C; padding: 12px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; display: none; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.22); }
+  button, input, select { transition: border-color .15s ease, background .15s ease, color .15s ease, transform .15s ease; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(234,88,12,.24); outline-offset: 1px; }
+  button:active { transform: translateY(1px); }
+  .tbl-wrap { width: 100%; overflow-x: auto; }
+  .tbl-wrap .tbl { min-width: 620px; }
+  .login-card { width: 420px; max-width: 100%; }
+  @media (max-width: 760px) {
+    .topbar { padding: 9px 12px; }
+    .brand { width: 100%; }
+    .tab-pills { order: 3; width: 100%; }
+    .tab-pills button { flex: 1; }
+    .user-pill { margin-left: auto; }
+    .main { padding: 14px 10px; }
+    .phone-stage { padding: 10px 6px; }
+    .phone { width: min(348px, 100%); min-height: 560px; max-height: calc(100vh - 140px); }
+    .login-card { padding: 24px 20px !important; }
+  }
+  @media (max-width: 420px) {
+    .view-switch button { padding: 4px 7px; }
+    .user-pill > span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app" class="app-shell"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== SHARED LIVE STATE (SYNCED WITH SAD PART 2 DOCS) ====================
+const state = {
+  role: null,            // null (S-01 Login) | 'staff' | 'owner' | 'helper'
+  viewMode: 'web',       // 'web' | 'mobile' (every role supports both Web View and Mobile View)
+  tab: 'pos',
+  staffMobTab: 'pos',    // 'pos' | 'utang' | 'parts'
+  ownerMobTab: 'home',   // 'home' | 'approvals' | 'reports'
+  helperTab: 'stock',    // 'stock' | 'deliveries' | 'returns'
+  helperSelectedId: 3,   // 4T Motor Oil 1L (Rack A-1) default matching S-08
+  helperQty: 24,         // 24 bottles matching S-08
+  activeCat: 'All',
+  payMode: 'Cash',
+  posCustId: 'danilo',   // Danilo Cruz default matching S-03
+  searchQ: '',
+  cart: [
+    { id: 1, name: "Brake Pad (Mio i 125)", qty: 1, price: 180 },
+    { id: 3, name: "4T Motor Oil 1L (Yamalube)", qty: 1, price: 280 }
+  ],
+  parts: [
+    { id: 1, cat: "Brakes", name: "Brake Pad (Mio i 125)", bin: "Bin B-4", stock: 9, reorder: 5, unit: "pcs", price: 180, badge: "" },
+    { id: 2, cat: "Brakes", name: "Brake Shoe (Mio Sporty)", bin: "Bin B-5", stock: 14, reorder: 5, unit: "pcs", price: 150, badge: "" },
+    { id: 3, cat: "Oils", name: "4T Motor Oil 1L (Yamalube)", bin: "Rack A-1", stock: 6, reorder: 15, unit: "bottles", price: 280, badge: "Delivery" },
+    { id: 4, cat: "Belts", name: "Mio CVT Belt", bin: "Bin C-2", stock: 3, reorder: 5, unit: "pcs", price: 650, badge: "Low Stock" },
+    { id: 5, cat: "Batteries", name: "12V Motorcycle Battery", bin: "Rack D-1", stock: 2, reorder: 3, unit: "pcs", price: 950, badge: "Defective" },
+    { id: 6, cat: "Oils", name: "NGK Spark Plug", bin: "Bin A-3", stock: 8, reorder: 10, unit: "pcs", price: 80, badge: "" }
+  ],
+  customers: [
+    { id: "ramon", name: "Ramon Mendoza", tag: "Tricycle", contact: "0917-555-0142", days: 38, balance: 920, limit: 1000 },
+    { id: "joel", name: "Joel Bautista", tag: "Regular", contact: "0918-442-1190", days: 15, balance: 1450, limit: 2000 },
+    { id: "danilo", name: "Danilo Cruz", tag: "Regular", contact: "0920-318-8841", days: 3, balance: 300, limit: 1000 },
+    { id: "marco", name: "Marco Villanueva", tag: "Shop Mechanic", contact: "0919-620-4412", days: 34, balance: 1980, limit: 2500 },
+    { id: "lito", name: "Lito Santos", tag: "Tricycle", contact: "0915-801-3374", days: 8, balance: 1800, limit: 2500 }
+  ],
+  approvals: [
+    { id: 1043, custId: "ramon", custName: "Ramon Mendoza", custTag: "Tricycle", contact: "0917-555-0142", items: [{ name: "4T Motor Oil 1L", qty: 1, price: 280 }, { name: "NGK Spark Plug", qty: 1, price: 80 }], amount: 360 }
+  ],
+  salesCash: 9420,
+  cashCount: 20,
+  salesGCash: 4150,
+  gcashCount: 5,
+  salesUtang: 1250,
+  utangCount: 3,
+  expenses: [
+    { id: 1, cat: "Delivery (Lalamove)", amount: 180, note: "Restock pickup" },
+    { id: 2, cat: "Packaging Tape", amount: 300, note: "Counter supplies" }
+  ],
+  returnsLog: [
+    { part: "12V Motorcycle Battery", qty: 1, reason: "Factory-defective cell", date: "Dec 5, 2026" }
+  ],
+  users: [
+    { username: "marites_owner", name: "Marites Cantos Bayron", role: "Owner", status: "Active" },
+    { username: "counter_staff", name: "Counter & Sales Staff", role: "Counter Staff", status: "Active" },
+    { username: "stock_helper", name: "Stock / Inventory Helper", role: "Stock Helper", status: "Active" }
+  ]
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2800);
+}
+
+function viewToggleHtml() {
+  return `
+  <div class="view-switch">
+    <button class="${state.viewMode==='web'?'active':''}" onclick="state.viewMode='web';render()">Web View</button>
+    <button class="${state.viewMode==='mobile'?'active':''}" onclick="state.viewMode='mobile';render()">Mobile View</button>
+  </div>`;
+}
+
+// ==================== S-01: LOGIN SCREEN ====================
+function renderLogin() {
+  return `
+  <div style="min-height:100vh; background:linear-gradient(135deg,#0F172A,#1E293B); display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div style="width:420px; background:#fff; border-radius:10px; padding:30px 32px; border-top:5px solid #EA580C; box-shadow:0 12px 30px rgba(0,0,0,0.3);">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="font-size:11.5px; font-weight:700; color:#EA580C; letter-spacing:1px;">TZUNAMI TEK MOTORCYCLE PARTS</div>
+        <div style="font-size:24px; font-weight:700; color:#1E293B;">TekTrack Sign In</div>
+      </div>
+      <label style="font-size:12px; font-weight:700;">Username / Role Account</label>
+      <select id="loginRoleSel" style="margin:6px 0 12px;">
+        <option value="staff">counter_staff (Counter &amp; Sales Staff)</option>
+        <option value="owner">marites_owner (Marites Cantos Bayron &ndash; Owner)</option>
+        <option value="helper">stock_helper (Stock / Inventory Helper)</option>
+      </select>
+      <label style="font-size:12px; font-weight:700;">Password</label>
+      <input type="password" value="••••••••" style="margin:6px 0 16px;">
+      <button class="btn btn-orange" style="width:100%; padding:11px; font-size:13.5px;" onclick="loginAs()">Sign In</button>
+      <div style="font-size:11px; color:#64748b; text-align:center; margin-top:14px;">
+        Forgot password? Ask Marites (Owner) to reset.<br>
+        Protected under RA 10173 (Data Privacy Act of 2012).
+      </div>
+    </div>
+  </div>`;
+}
+
+function loginAs() {
+  const r = document.getElementById('loginRoleSel').value;
+  state.role = r;
+  state.viewMode = r === 'helper' ? 'mobile' : 'web';
+  state.tab = r === 'owner' ? 'dashboard' : (r === 'staff' ? 'pos' : 'stock');
+  render();
+  toast(r === 'owner' ? 'Signed in as Owner (Marites)' : r === 'staff' ? 'Signed in as Counter Staff' : 'Signed in as Stock Helper');
+}
+
+function logout() { state.role = null; render(); }
+
+// ==================== COUNTER STAFF ROLE (WEB + MOBILE) ====================
+function renderStaffTopbar() {
+  const tabs = state.viewMode === 'web' ? [
+    ['pos', 'Counter Sale'],
+    ['utang_pay', 'Utang & Payment'],
+    ['parts_view', 'Stock & Bins']
+  ] : [];
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>TekTrack Counter</div>
+    <div class="tab-pills">${tabs.map(([k, lbl]) => `<button class="${state.tab===k?'active':''}" onclick="state.tab='${k}';render()">${lbl}</button>`).join('')}</div>
+    <div class="user-pill">${viewToggleHtml()}<span>Counter Staff</span><button class="logout-btn" onclick="logout()">Log out</button></div>
+  </div>`;
+}
+
+function renderPOSWeb() {
+  const filtered = state.parts.filter(p =>
+    (state.activeCat === 'All' || p.cat === state.activeCat) &&
+    (p.name.toLowerCase().includes(state.searchQ.toLowerCase()) || p.bin.toLowerCase().includes(state.searchQ.toLowerCase()))
+  );
+  const total = state.cart.reduce((s, c) => s + c.qty * c.price, 0);
+  const cust = state.customers.find(c => c.id === state.posCustId);
+  const overLimit = cust && state.payMode === 'Utang' && (cust.balance + total > cust.limit);
+
+  return `
+  <div class="main grid-2">
+    <div class="card">
+      <div class="card-hdr"><span>Tap a Category or Search Part</span></div>
+      <input id="posSearchInp" value="${state.searchQ}" placeholder="Search part or bike model (e.g., mio brake)..." oninput="state.searchQ=this.value;render();document.getElementById('posSearchInp').focus();" style="border:1.5px solid #EA580C; margin-bottom:10px;">
+      <div class="chip-row">
+        ${['All','Oils','Brakes','Belts','Batteries'].map(c => `<span class="chip ${state.activeCat===c?'active':''}" onclick="state.activeCat='${c}';render()">${c}</span>`).join('')}
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Part Name</th><th>Bin</th><th>Left</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+          ${filtered.map(p => `<tr><td>${p.name}</td><td><b>${p.bin}</b></td><td>${p.stock}</td><td>&#8369;${p.price}</td><td><button class="btn btn-orange" style="padding:4px 10px;font-size:11px;" onclick="addToCart(${p.id})">+ Add</button></td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="border-top:3px solid #1E293B;">
+      <div class="card-hdr"><span>Current Sale</span><button class="btn btn-white" style="padding:3px 9px;font-size:11px;" onclick="state.cart=[];render()">Clear</button></div>
+      <table class="tbl" style="margin-bottom:10px;">
+        <thead><tr><th>Item</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody>
+          ${state.cart.length ? state.cart.map((c, i) => `<tr><td>${c.name}</td><td>${c.qty}</td><td>&#8369;${(c.qty*c.price).toFixed(2)}</td><td><span style="color:#DC2626;cursor:pointer;font-weight:700;" onclick="state.cart.splice(${i},1);render()">&times;</span></td></tr>`).join('') : '<tr><td colspan="4" style="color:#64748b;">Tap + Add on a part to begin</td></tr>'}
+        </tbody>
+      </table>
+      <label style="font-size:11.5px;font-weight:700;">Customer</label>
+      <select onchange="state.posCustId=this.value;render()" style="margin:4px 0 6px;">
+        <option value="walkin" ${state.posCustId==='walkin'?'selected':''}>Walk-in Customer (Cash / GCash)</option>
+        ${state.customers.map(c => `<option value="${c.id}" ${state.posCustId===c.id?'selected':''}>${c.name} (Owes &#8369;${c.balance} / Limit &#8369;${c.limit})</option>`).join('')}
+      </select>
+      ${cust ? `<div style="font-size:11.5px;font-weight:700;margin-bottom:8px;color:${overLimit?'#DC2626':'#15803D'};">${overLimit ? `! Over Credit Limit (${cust.balance} + ${total} > ${cust.limit}) – Ask Owner Approval` : '&#10003; Within limit'}</div>` : ''}
+      <div style="margin-bottom:8px;">
+        ${['Cash','GCash','Utang'].map(m => `<button class="btn ${state.payMode===m?'btn-slate':'btn-white'}" style="padding:5px 11px;font-size:11.5px;margin-right:4px;" onclick="state.payMode='${m}';render()">${m}</button>`).join('')}
+      </div>
+      ${state.payMode==='GCash' ? `<div style="margin-bottom:8px;"><label style="font-size:11.5px;font-weight:700;">GCash Ref No. (13 digits)</label><input id="posGcashRef" placeholder="9012837465102"></div>` : ''}
+      <div style="margin-bottom:12px;"><label style="font-size:11.5px;font-weight:700;">BIR OR No.</label><input id="posBir" value="004821"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <div style="font-size:19px;font-weight:700;">&#8369;${total.toFixed(2)}</div>
+        <button class="btn btn-orange" onclick="submitSale()">Save &amp; Print</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function addToCart(id) {
+  const p = state.parts.find(x => x.id === id);
+  if (p.stock <= 0) return toast('Out of stock!');
+  const ex = state.cart.find(c => c.id === id);
+  if ((ex?.qty || 0) >= p.stock) return toast(`Only ${p.stock} ${p.unit} available.`);
+  if (ex) ex.qty++; else state.cart.push({ id: p.id, name: p.name, qty: 1, price: p.price });
+  render();
+}
+
+function submitSale() {
+  if (!state.cart.length) return toast('Add at least 1 part first.');
+  for (const c of state.cart) {
+    const p = state.parts.find(x => x.id === c.id);
+    if (!p || c.qty < 1 || c.qty > p.stock) return toast(`${c.name} no longer has enough stock.`);
+  }
+  const total = state.cart.reduce((s, c) => s + c.qty * c.price, 0);
+  const custId = state.posCustId;
+  if (state.payMode === 'Utang' && custId === 'walkin') return toast('Select a regular customer for Utang.');
+  if (state.payMode === 'GCash') {
+    const ref = (document.getElementById('posGcashRef')?.value || '').trim();
+    if (!/^\d{13}$/.test(ref)) return toast('Enter a valid 13-digit GCash reference number.');
+  }
+  const cust = state.customers.find(c => c.id === custId);
+  if (state.payMode === 'Utang' && cust.balance + total > cust.limit) {
+    state.approvals.push({
+      id: Math.max(1043, ...state.approvals.map(a => a.id)) + 1,
+      custId: cust.id, custName: cust.name, custTag: cust.tag, contact: cust.contact,
+      items: state.cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
+      amount: total
+    });
+    state.cart = [];
+    render();
+    return toast('Over credit limit! Sent to Owner for approval.');
+  }
+  state.cart.forEach(c => { const p = state.parts.find(x => x.id === c.id); if (p) p.stock -= c.qty; });
+  if (state.payMode === 'Cash') { state.salesCash += total; state.cashCount++; }
+  else if (state.payMode === 'GCash') { state.salesGCash += total; state.gcashCount++; }
+  else { state.salesUtang += total; state.utangCount++; cust.balance += total; }
+  state.cart = [];
+  render();
+  toast('Sale saved, stock deducted, and 58mm receipt printed!');
+}
+
+function renderStaffUtangPayWeb() {
+  const ramon = state.customers.find(c => c.id === 'ramon');
+  return `
+  <div class="main">
+    <div class="card" style="border-left:5px solid #DC2626; background:#FEF2F2;">
+      <div style="font-size:14px; font-weight:700; color:#DC2626;">Over Credit Limit &ndash; Ask Owner Approval</div>
+      <div style="font-size:12px; color:#7F1D1D; margin-top:4px;"><b>${ramon.name}</b> already owes <b>&#8369;${ramon.balance.toFixed(2)}</b> (Limit: &#8369;${ramon.limit.toFixed(2)}). Adding &#8369;360.00 brings total utang to &#8369;${(ramon.balance + 360).toFixed(2)}.</div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>Record Utang Payment (S-04)</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">
+        <div><label style="font-size:11.5px;font-weight:700;">Customer</label><select id="payCustId">${state.customers.map(c=>`<option value="${c.id}">${c.name} (&#8369;${c.balance})</option>`).join('')}</select></div>
+        <div><label style="font-size:11.5px;font-weight:700;">Amount Paid (&#8369;)</label><input id="payAmtInp" type="number" value="500.00"></div>
+        <div><label style="font-size:11.5px;font-weight:700;">Paid By</label><select id="payMethInp"><option>GCash</option><option>Cash</option></select></div>
+        <div><label style="font-size:11.5px;font-weight:700;">GCash Ref No. (13 digits)</label><input id="payRefInp" value="9012837465102"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-white" onclick="state.tab='pos';render()">Cancel</button>
+        <button class="btn btn-orange" onclick="recordPayment()">Save Payment &amp; Print Receipt</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function recordPayment() {
+  const cid = document.getElementById('payCustId').value;
+  const amt = parseFloat(document.getElementById('payAmtInp').value || '0');
+  const meth = document.getElementById('payMethInp').value;
+  const cust = state.customers.find(c => c.id === cid);
+  if (amt <= 0 || amt > cust.balance) return toast('Amount must be > 0 and <= balance.');
+  if (meth === 'GCash' && !/^\d{13}$/.test(document.getElementById('payRefInp').value.trim())) return toast('Enter a valid 13-digit GCash reference.');
+  cust.balance -= amt;
+  if (meth === 'Cash') state.salesCash += amt; else state.salesGCash += amt;
+  render();
+  toast(`Recorded PHP ${amt.toFixed(2)} payment from ${cust.name}!`);
+}
+
+function renderPartsLookupWeb() {
+  return `
+  <div class="main"><div class="card">
+    <div class="card-hdr"><span>Parts &amp; Bin Location Lookup (Counter View Only)</span></div>
+    <table class="tbl">
+      <thead><tr><th>Part Name</th><th>Category</th><th>Bin Location</th><th>Stock Left</th><th>Selling Price</th></tr></thead>
+      <tbody>${state.parts.map(p=>`<tr><td>${p.name}</td><td>${p.cat}</td><td><b>${p.bin}</b></td><td><span class="pill ${p.stock<=p.reorder?'p-red':'p-green'}">${p.stock} ${p.unit}</span></td><td>&#8369;${p.price.toFixed(2)}</td></tr>`).join('')}</tbody>
+    </table>
+  </div></div>`;
+}
+
+function renderStaffMobile() {
+  const total = state.cart.reduce((s, c) => s + c.qty * c.price, 0);
+  const cust = state.customers.find(c => c.id === state.posCustId);
+  const overLimit = cust && state.payMode === 'Utang' && (cust.balance + total > cust.limit);
+  const filtered = state.parts.filter(p =>
+    (state.activeCat === 'All' || p.cat === state.activeCat) &&
+    p.name.toLowerCase().includes(state.searchQ.toLowerCase())
+  );
+  let body = '';
+  if (state.staffMobTab === 'pos') {
+    body = `
+      <input id="mobPosSearch" value="${state.searchQ}" placeholder="Search part (e.g., mio)..." oninput="state.searchQ=this.value;render();document.getElementById('mobPosSearch').focus();" style="border:1.5px solid #EA580C;margin-bottom:8px;">
+      <div class="chip-row">${['All','Oils','Brakes','Belts','Batteries'].map(c => `<span class="chip ${state.activeCat===c?'active':''}" style="padding:4px 9px;font-size:10.5px;" onclick="state.activeCat='${c}';render()">${c}</span>`).join('')}</div>
+      ${filtered.slice(0, 3).map(p => `<div class="p-card" style="display:flex;justify-content:space-between;align-items:center;"><div><b>${p.name}</b><br><span style="color:#64748b;font-size:10.5px;">${p.bin} &bull; ${p.stock} left &bull; &#8369;${p.price}</span></div><button class="btn btn-orange" style="padding:5px 9px;font-size:11px;" onclick="addToCart(${p.id})">+ Add</button></div>`).join('')}
+      <div class="p-card" style="border-top:3px solid #1E293B;">
+        <div style="display:flex;justify-content:space-between;"><b>Cart (${state.cart.reduce((s,c)=>s+c.qty,0)} items)</b><b>&#8369;${total.toFixed(2)}</b></div>
+        <select onchange="state.posCustId=this.value;render()" style="margin:6px 0;">
+          <option value="walkin" ${state.posCustId==='walkin'?'selected':''}>Walk-in Customer</option>
+          ${state.customers.map(c=>`<option value="${c.id}" ${state.posCustId===c.id?'selected':''}>${c.name} (&#8369;${c.balance})</option>`).join('')}
+        </select>
+        ${cust ? `<div style="font-size:10.5px;font-weight:700;margin-bottom:6px;color:${overLimit?'#DC2626':'#15803D'};">${overLimit?'! Over limit – Owner approval':'&#10003; Within limit'}</div>`:''}
+        <div style="display:flex;gap:4px;margin-bottom:8px;">${['Cash','GCash','Utang'].map(m=>`<button class="btn ${state.payMode===m?'btn-slate':'btn-white'}" style="flex:1;padding:5px;font-size:11px;" onclick="state.payMode='${m}';render()">${m}</button>`).join('')}</div>
+        ${state.payMode==='GCash' ? `<input id="posGcashRef" placeholder="13-digit GCash Ref" style="margin-bottom:8px;">` : ''}
+        <button class="btn btn-orange" style="width:100%;" onclick="submitSale()">Save &amp; Print</button>
+      </div>`;
+  } else if (state.staffMobTab === 'utang') {
+    body = `
+      <div class="p-card">
+        <b>Record Utang Payment</b>
+        <select id="payCustId" style="margin:6px 0;">${state.customers.map(c=>`<option value="${c.id}">${c.name} (&#8369;${c.balance})</option>`).join('')}</select>
+        <input id="payAmtInp" type="number" value="500.00" style="margin-bottom:6px;">
+        <select id="payMethInp" style="margin-bottom:6px;"><option>GCash</option><option>Cash</option></select>
+        <input id="payRefInp" value="9012837465102" placeholder="13-digit GCash Ref" style="margin-bottom:8px;">
+        <button class="btn btn-orange" style="width:100%;" onclick="recordPayment()">Save Payment &amp; Print</button>
+      </div>`;
+  } else {
+    body = state.parts.map(p => `<div class="p-card" style="display:flex;justify-content:space-between;"><div><b>${p.name}</b><br><span style="color:#64748b;font-size:10.5px;">${p.bin} &bull; &#8369;${p.price}</span></div><span class="pill ${p.stock<=p.reorder?'p-red':'p-green'}">${p.stock} ${p.unit}</span></div>`).join('');
+  }
+  return `
+  <div class="phone-stage"><div class="phone">
+    <div class="phone-bar"><span>TekTrack Counter</span><span>Staff</span></div>
+    <div class="phone-body">${body}</div>
+    <div class="phone-nav">
+      <button class="${state.staffMobTab==='pos'?'active':''}" onclick="state.staffMobTab='pos';render()">POS</button>
+      <button class="${state.staffMobTab==='utang'?'active':''}" onclick="state.staffMobTab='utang';render()">Utang &amp; Pay</button>
+      <button class="${state.staffMobTab==='parts'?'active':''}" onclick="state.staffMobTab='parts';render()">Parts</button>
+    </div>
+  </div></div>`;
+}
+
+// ==================== OWNER ROLE (WEB + MOBILE, S-02, S-05, S-06, S-07) ====================
+function renderOwnerTopbar() {
+  const tabs = state.viewMode === 'web' ? [
+    ['dashboard', 'Dashboard'],
+    ['utang_list', 'Utang'],
+    ['daily_tally', 'Reports'],
+    ['expenses', 'Expenses'],
+    ['users', 'Users']
+  ] : [];
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>TekTrack &bull; Tzunami Tek</div>
+    <div class="tab-pills">${tabs.map(([k, lbl]) => `<button class="${state.tab===k?'active':''}" onclick="state.tab='${k}';render()">${lbl}</button>`).join('')}</div>
+    <div class="user-pill">${viewToggleHtml()}<span>Marites</span><button class="logout-btn" onclick="logout()">Log out</button></div>
+  </div>`;
+}
+
+function renderOwnerDashboardWeb() {
+  const salesToday = state.salesCash + state.salesGCash + state.salesUtang;
+  const totalTxns = state.cashCount + state.gcashCount + state.utangCount;
+  const totalUtang = state.customers.reduce((s, c) => s + c.balance, 0);
+  const lowParts = state.parts.filter(p => p.stock <= p.reorder);
+  return `
+  <div class="main">
+    <div class="pg-title">Shop Overview &ndash; Saturday, Dec 5, 2026</div>
+    <div class="pg-sub">Live cash, GCash, unpaid utang, and fast-moving stock</div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">Sales Today</div><div class="kpi-val">&#8369;${salesToday.toLocaleString()}</div><div class="kpi-sub">Cash &#8369;${state.salesCash.toLocaleString()} &bull; GCash &#8369;${state.salesGCash.toLocaleString()}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Sales Count</div><div class="kpi-val">${totalTxns}</div><div class="kpi-sub" style="color:#64748b;">${state.cashCount + state.gcashCount} paid &bull; ${state.utangCount} utang</div></div>
+      <div class="kpi" style="border-top-color:#DC2626;"><div class="kpi-lbl">Unpaid Utang</div><div class="kpi-val">&#8369;${totalUtang.toLocaleString()}</div><div class="kpi-sub" style="color:#DC2626;">${state.customers.filter(c=>c.days>30).length} accounts &gt; 30 days</div></div>
+      <div class="kpi" style="border-top-color:#D97706;"><div class="kpi-lbl">Low Stock</div><div class="kpi-val">${lowParts.length} parts</div><div class="kpi-sub" style="color:#B45309;">Reorder soon</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><span>Needs Owner Approval</span><span class="pill p-orange">${state.approvals.length} Waiting</span></div>
+        ${state.approvals.length ? `<table class="tbl"><thead><tr><th>Customer</th><th>Owes Now</th><th>New Sale</th><th>Action</th></tr></thead><tbody>${state.approvals.map(a => { const c = state.customers.find(x=>x.id===a.custId); return `<tr><td>${a.custName}</td><td>&#8369;${c.balance}</td><td>&#8369;${a.amount}</td><td><button class="btn btn-green" style="padding:4px 9px;font-size:11px;margin-right:4px;" onclick="decideApproval(${a.id},true)">Approve</button><button class="btn btn-red" style="padding:4px 9px;font-size:11px;" onclick="decideApproval(${a.id},false)">Decline</button></td></tr>`; }).join('')}</tbody></table>` : '<div style="color:#15803D;font-weight:700;">All caught up! No pending approvals.</div>'}
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span>Low-Stock Parts</span></div>
+        ${lowParts.map(p=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;"><span>${p.name}</span><span class="pill ${p.stock<=3?'p-amber':'p-red'}">${p.stock} left</span></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function decideApproval(id, ok) {
+  const idx = state.approvals.findIndex(a => a.id === id);
+  if (idx === -1) return;
+  const item = state.approvals.splice(idx, 1)[0];
+  if (ok) {
+    const cust = state.customers.find(c => c.id === item.custId);
+    if (!cust || item.items.some(i => {
+      const part = state.parts.find(p => p.name === i.name);
+      return !part || part.stock < i.qty;
+    })) {
+      state.approvals.splice(idx, 0, item);
+      return toast('Approval kept pending: one or more items are out of stock.');
+    }
+    item.items.forEach(i => {
+      const part = state.parts.find(p => p.name === i.name);
+      part.stock -= i.qty;
+    });
+    cust.balance += item.amount;
+    state.salesUtang += item.amount;
+    state.utangCount++;
+    toast(`Approved #${item.id} for ${item.custName}!`);
+  } else {
+    toast(`Declined #${item.id}. Counter Staff notified.`);
+  }
+  render();
+}
+
+function renderOwnerUtangListWeb() {
+  return `
+  <div class="main"><div class="card">
+    <div class="card-hdr"><span>Unpaid Utang List (as of Dec 5, 2026)</span><div style="display:flex;gap:6px;"><button class="btn btn-white" style="padding:5px 11px;font-size:11px;" onclick="toast('Exported Unpaid Utang PDF!')">Export PDF</button><button class="btn btn-white" style="padding:5px 11px;font-size:11px;" onclick="toast('Exported Unpaid Utang Excel!')">Export Excel</button></div></div>
+    <table class="tbl">
+      <thead><tr><th>Customer</th><th>Contact No.</th><th>Days Unpaid</th><th>Balance</th><th>Limit</th><th>Status</th></tr></thead>
+      <tbody>${state.customers.map(c=>`<tr><td>${c.name}</td><td>${c.contact}</td><td>${c.days} days</td><td><b>&#8369;${c.balance.toFixed(2)}</b></td><td>&#8369;${c.limit.toLocaleString()}</td><td><span class="pill ${c.days>30?'p-red':c.days>10?'p-amber':'p-green'}">${c.days>30?'Over 30 days':c.days>10?'Due soon':'Current'}</span></td></tr>`).join('')}</tbody>
+    </table>
+  </div></div>`;
+}
+
+function renderOwnerDailyTallyWeb() {
+  const expSum = state.expenses.reduce((s, e) => s + e.amount, 0);
+  return `
+  <div class="main"><div class="card">
+    <div class="card-hdr"><span>Daily Cash &amp; GCash Tally &ndash; Dec 5, 2026</span><button class="btn btn-orange" onclick="toast('Exported Daily Tally PDF!')">Export PDF</button></div>
+    <table class="tbl">
+      <thead><tr><th>Summary Item</th><th>Amount</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Cash Sales (${state.cashCount} sales)</td><td><b>&#8369;${state.salesCash.toFixed(2)}</b></td><td>Cash received at counter</td></tr>
+        <tr><td>GCash Sales (${state.gcashCount} sales)</td><td><b>&#8369;${state.salesGCash.toFixed(2)}</b></td><td>13-digit reference numbers verified</td></tr>
+        <tr><td>New Utang Given (${state.utangCount} sales)</td><td><b>&#8369;${state.salesUtang.toFixed(2)}</b></td><td>Added to customer utang list</td></tr>
+        <tr><td>Less: Shop Expenses</td><td style="color:#DC2626;"><b>- &#8369;${expSum.toFixed(2)}</b></td><td>${state.expenses.map(e=>`${e.cat} &#8369;${e.amount}`).join('; ')}</td></tr>
+        <tr style="background:#FFF7ED;"><td><b>Cash Expected in Drawer</b></td><td><b>&#8369;${(state.salesCash - expSum).toFixed(2)}</b></td><td><b>Computed automatically (0 variance)</b></td></tr>
+      </tbody>
+    </table>
+  </div></div>`;
+}
+
+function renderOwnerExpensesWeb() {
+  return `
+  <div class="main"><div class="card">
+    <div class="card-hdr"><span>Shop Petty Cash Expenses</span></div>
+    <div style="display:grid;grid-template-columns:1.2fr 0.8fr 1.5fr auto;gap:8px;margin-bottom:14px;">
+      <input id="expCat" placeholder="Category (e.g., Utilities)"><input id="expAmt" type="number" placeholder="Amount"><input id="expNote" placeholder="Receipt note"><button class="btn btn-orange" onclick="addExpense()">+ Add</button>
+    </div>
+    <table class="tbl"><thead><tr><th>Category</th><th>Amount</th><th>Note</th></tr></thead><tbody>${state.expenses.map(e=>`<tr><td>${e.cat}</td><td>&#8369;${e.amount.toFixed(2)}</td><td>${e.note}</td></tr>`).join('')}</tbody></table>
+  </div></div>`;
+}
+
+function addExpense() {
+  const cat = document.getElementById('expCat').value.trim();
+  const amt = parseFloat(document.getElementById('expAmt').value || '0');
+  const note = document.getElementById('expNote').value.trim();
+  if (!cat || !Number.isFinite(amt) || amt <= 0) return toast('Enter category and valid amount.');
+  state.expenses.push({ id: state.expenses.length + 1, cat, amount: amt, note });
+  render();
+  toast('Expense saved & deducted from Daily Cash Tally!');
+}
+
+function renderOwnerUsersWeb() {
+  return `
+  <div class="main"><div class="card">
+    <div class="card-hdr"><span>User Accounts (Owner Only)</span></div>
+    <table class="tbl"><thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Status</th></tr></thead>
+    <tbody>${state.users.map(u=>`<tr><td>${u.username}</td><td>${u.name}</td><td>${u.role}</td><td><span class="pill p-green">${u.status}</span></td></tr>`).join('')}</tbody></table>
+  </div></div>`;
+}
+
+function renderOwnerMobile() {
+  const salesToday = state.salesCash + state.salesGCash + state.salesUtang;
+  const expSum = state.expenses.reduce((s, e) => s + e.amount, 0);
+  const lowParts = state.parts.filter(p => p.stock <= p.reorder);
+  let body = '';
+  if (state.ownerMobTab === 'home') {
+    body = `
+      <div class="p-card" style="border-top:3px solid #EA580C;">
+        <div style="font-size:10px;color:#64748b;font-weight:700;">TODAY'S LIVE SALES</div>
+        <div style="font-size:22px;font-weight:700;">&#8369;${salesToday.toLocaleString()}.00</div>
+        <div style="font-size:10.5px;color:#15803D;">Cash &#8369;${state.salesCash.toLocaleString()} &bull; GCash &#8369;${state.salesGCash.toLocaleString()} &bull; Utang &#8369;${state.salesUtang.toLocaleString()}</div>
+      </div>
+      <div class="p-card" style="border-left:4px solid #DC2626;">
+        ${state.approvals.length ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;"><b>#${state.approvals[0].id} ${state.approvals[0].custName}</b><span class="pill p-orange">Over Limit</span></div>
+          <div style="color:#475569;margin:4px 0 8px;">Owes &#8369;${state.customers.find(c=>c.id===state.approvals[0].custId).balance} &bull; New sale +&#8369;${state.approvals[0].amount}</div>
+          <button class="btn btn-orange" style="width:100%;" onclick="state.ownerMobTab='approvals';render()">Review &amp; Approve</button>`
+        : '<span style="color:#15803D;font-weight:700;">No pending approvals</span>'}
+      </div>
+      <div class="p-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>Low-Stock Alerts (${lowParts.length})</b><span class="pill p-red">Action</span></div>
+        ${lowParts.slice(0,3).map(p=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid #f1f5f9;"><span>${p.name}</span><b style="color:#DC2626;">${p.stock} left</b></div>`).join('')}
+      </div>`;
+  } else if (state.ownerMobTab === 'approvals') {
+    body = state.approvals.length ? state.approvals.map(a => {
+      const cust = state.customers.find(c => c.id === a.custId);
+      const newBal = cust.balance + a.amount;
+      return `
+      <div class="p-card"><b>${a.custName} (${a.custTag})</b><br><span style="color:#64748b;font-size:10.5px;">${a.contact} &bull; Limit: &#8369;${cust.limit.toLocaleString()}.00</span><br><span style="color:#DC2626;font-weight:700;">Previous balance: &#8369;${cust.balance.toFixed(2)}</span></div>
+      <div class="p-card"><b>Items Requested</b>${a.items.map(it=>`<div style="display:flex;justify-content:space-between;margin-top:4px;"><span>${it.qty}x ${it.name}</span><span>&#8369;${it.price.toFixed(2)}</span></div>`).join('')}<div style="display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;margin-top:6px;padding-top:6px;font-weight:700;"><span>New Sale Total</span><span>&#8369;${a.amount.toFixed(2)}</span></div></div>
+      <div class="p-card" style="background:#FEF2F2;border-color:#FECACA;"><b>New balance if approved: &#8369;${newBal.toLocaleString()}.00</b><br><span style="color:#DC2626;font-size:11px;">Exceeds credit limit by &#8369;${(newBal - cust.limit).toFixed(2)}</span></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-green" style="flex:1;" onclick="decideApproval(${a.id},true)">Confirm Approve</button><button class="btn btn-red" style="flex:1;" onclick="decideApproval(${a.id},false)">Decline</button></div>`;
+    }).join('') : '<div class="p-card" style="text-align:center;color:#15803D;font-weight:700;">No pending approvals!</div>';
+  } else {
+    body = `
+      <div class="p-card"><b>Daily Cash Box Tally</b><div style="margin-top:6px;">Cash Sales: <b>&#8369;${state.salesCash.toLocaleString()}</b></div><div>GCash Sales: <b>&#8369;${state.salesGCash.toLocaleString()}</b></div><div>Expenses: <b style="color:#DC2626;">-&#8369;${expSum}</b></div><div style="border-top:1px solid #e2e8f0;margin-top:6px;padding-top:6px;"><b>Expected Cash: &#8369;${(state.salesCash - expSum).toLocaleString()}</b></div></div>
+      <div class="p-card"><b>Unpaid Utang (&#8369;${state.customers.reduce((s,c)=>s+c.balance,0).toLocaleString()})</b>${state.customers.map(c=>`<div style="display:flex;justify-content:space-between;margin-top:4px;"><span>${c.name}</span><b>&#8369;${c.balance}</b></div>`).join('')}</div>`;
+  }
+  const hdrTitle = state.ownerMobTab==='approvals' && state.approvals.length ? `&larr; Approve #${state.approvals[0].id}` : 'TekTrack Owner';
+  return `
+  <div class="phone-stage"><div class="phone">
+    <div class="phone-bar"><span>${hdrTitle}</span><span>Marites</span></div>
+    <div class="phone-body">${body}</div>
+    <div class="phone-nav">
+      <button class="${state.ownerMobTab==='home'?'active':''}" onclick="state.ownerMobTab='home';render()">Dashboard</button>
+      <button class="${state.ownerMobTab==='approvals'?'active':''}" onclick="state.ownerMobTab='approvals';render()">Approvals</button>
+      <button class="${state.ownerMobTab==='reports'?'active':''}" onclick="state.ownerMobTab='reports';render()">Reports</button>
+    </div>
+  </div></div>`;
+}
+
+// ==================== STOCK HELPER ROLE (WEB + MOBILE, S-08) ====================
+function renderHelperTopbar() {
+  const tabs = state.viewMode === 'web' ? [
+    ['stock', 'Stock Tasks'],
+    ['deliveries', 'Stock In (Delivery)'],
+    ['returns', 'Defective Returns']
+  ] : [];
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>TekTrack Stock</div>
+    <div class="tab-pills">${tabs.map(([k, lbl]) => `<button class="${state.helperTab===k?'active':''}" onclick="state.helperTab='${k}';render()">${lbl}</button>`).join('')}</div>
+    <div class="user-pill">${viewToggleHtml()}<span>Stock Helper</span><button class="logout-btn" onclick="logout()">Log out</button></div>
+  </div>`;
+}
+
+function renderHelperWeb() {
+  const part = state.parts.find(p => p.id === state.helperSelectedId) || state.parts[0];
+  if (state.helperTab === 'stock') {
+    return `
+    <div class="main"><div class="card">
+      <div class="card-hdr"><span>Back-Stock Inventory &amp; Tasks</span></div>
+      <table class="tbl">
+        <thead><tr><th>Part Name</th><th>Bin Location</th><th>Current Stock</th><th>Reorder Level</th><th>Action</th></tr></thead>
+        <tbody>${state.parts.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.bin}</td><td><span class="pill ${p.stock<=p.reorder?'p-amber':'p-green'}">${p.stock} ${p.unit}</span></td><td>${p.reorder}</td><td><button class="btn btn-orange" style="padding:4px 10px;font-size:11px;" onclick="state.helperSelectedId=${p.id};state.helperQty=24;state.helperTab='deliveries';render()">Receive Delivery</button></td></tr>`).join('')}</tbody>
+      </table>
+    </div></div>`;
+  }
+  if (state.helperTab === 'deliveries') {
+    return `
+    <div class="main"><div class="card" style="max-width:560px;margin:0 auto;">
+      <div class="card-hdr"><span>Log Supplier Delivery (Stock In)</span></div>
+      <label style="font-size:11.5px;font-weight:700;">Select Part</label>
+      <select onchange="state.helperSelectedId=parseInt(this.value,10);render()" style="margin:4px 0 10px;">${state.parts.map(p=>`<option value="${p.id}" ${p.id===part.id?'selected':''}>${p.name} (${p.bin} &bull; Current: ${p.stock} ${p.unit})</option>`).join('')}</select>
+      <label style="font-size:11.5px;font-weight:700;">Quantity Received</label>
+      <div style="display:flex;align-items:center;gap:14px;margin:8px 0 12px;">
+        <span class="step-btn" onclick="state.helperQty=Math.max(1,state.helperQty-1);render()">&minus;</span>
+        <b style="font-size:20px;">${state.helperQty}</b>
+        <span class="step-btn" onclick="state.helperQty++;render()">+</span>
+      </div>
+      <label style="font-size:11.5px;font-weight:700;">Supplier Delivery Receipt No.</label>
+      <input id="drNo" value="DR-2026-118" style="margin:4px 0 12px;">
+      <div style="background:#FFF7ED;border:1px solid #FDBA74;padding:10px;border-radius:6px;margin-bottom:12px;"><b>New stock total: ${part.stock + state.helperQty} ${part.unit}</b></div>
+      <button class="btn btn-green" style="width:100%;" onclick="helperConfirmIn()">Confirm Stock In</button>
+    </div></div>`;
+  }
+  return `
+  <div class="main grid-2">
+    <div class="card">
+      <div class="card-hdr"><span>Log Defective / Warranty Return</span></div>
+      <label style="font-size:11.5px;font-weight:700;">Part</label>
+      <select id="retPart" style="margin:4px 0 10px;">${state.parts.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select>
+      <label style="font-size:11.5px;font-weight:700;">Defect Reason</label>
+      <input id="retReason" placeholder="e.g., Factory-defective cell" style="margin:4px 0 12px;">
+      <button class="btn btn-slate" onclick="helperLogReturn()">Log For Supplier Return</button>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>Recent Supplier Returns</span></div>
+      ${state.returnsLog.map(r=>`<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;"><b>${r.part}</b> (${r.qty} pc)<br><span style="color:#64748b;font-size:11.5px;">${r.reason} &bull; ${r.date}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderHelperMobile() {
+  const part = state.parts.find(p => p.id === state.helperSelectedId) || state.parts[2];
+  let body = '';
+  if (state.helperTab === 'stock') {
+    body = `
+      <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Today &bull; ${state.parts.length} items to track</div>
+      ${state.parts.map(p => {
+        const isDef = p.badge === 'Defective';
+        const isLow = p.stock <= p.reorder && !isDef && p.badge !== 'Delivery';
+        return `
+        <div class="p-card" style="border-left:4px solid ${p.badge==='Delivery'?'#EA580C':isDef?'#DC2626':isLow?'#D97706':'#15803D'};">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><b>${p.name}</b><span class="pill ${p.badge==='Delivery'?'p-orange':isDef?'p-red':isLow?'p-amber':'p-green'}">${p.badge || (p.stock<=p.reorder?'Low Stock':'OK')}</span></div>
+          <div style="color:#475569;font-size:10.5px;margin:4px 0 8px;">${p.bin} &bull; Current: ${p.stock} ${p.unit}</div>
+          ${isDef
+            ? `<button class="btn btn-white" style="width:100%;padding:6px;" onclick="state.helperTab='returns';render()">Log Supplier Return</button>`
+            : `<button class="btn ${p.badge==='Delivery'?'btn-orange':'btn-white'}" style="width:100%;padding:6px;" onclick="state.helperSelectedId=${p.id};state.helperQty=${p.id===3?24:10};state.helperTab='deliveries';render()">${p.badge==='Delivery'?'Receive Delivery':'Update Shelf Count'}</button>`}
+        </div>`;
+      }).join('')}`;
+  } else if (state.helperTab === 'deliveries') {
+    body = `
+      <div class="p-card">
+        <select onchange="state.helperSelectedId=parseInt(this.value,10);render()" style="margin-bottom:6px;">
+          ${state.parts.map(p=>`<option value="${p.id}" ${p.id===part.id?'selected':''}>${p.name}</option>`).join('')}
+        </select>
+        <div style="color:#64748b;font-size:10.5px;">Location: ${part.bin} &bull; Reorder level: ${part.reorder}</div>
+        <div style="font-weight:700;margin-top:3px;">Current stock: ${part.stock} ${part.unit}</div>
+      </div>
+      <div class="p-card">
+        <div style="font-weight:700;margin-bottom:8px;">Quantity Received</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:18px;">
+          <span class="step-btn" onclick="state.helperQty=Math.max(1,state.helperQty-1);render()">&minus;</span>
+          <span style="font-size:24px;font-weight:700;">${state.helperQty}</span>
+          <span class="step-btn" onclick="state.helperQty++;render()">+</span>
+        </div>
+      </div>
+      <div class="p-card"><label style="font-size:10.5px;font-weight:700;color:#64748b;">Supplier Delivery Receipt No.</label><input id="drNo" value="DR-2026-118" style="margin-top:4px;font-weight:700;"></div>
+      <div class="p-card" style="background:#FFF7ED;border-color:#FDBA74;"><b>New stock total: ${part.stock + state.helperQty} ${part.unit}</b></div>
+      <button class="btn btn-green" style="width:100%;padding:10px;" onclick="helperConfirmIn()">Confirm Stock In</button>`;
+  } else {
+    body = `
+      <div class="p-card">
+        <b>Log Defective / Warranty Return</b>
+        <select id="retPart" style="margin:6px 0;">${state.parts.map(p=>`<option value="${p.id}" ${p.id===5?'selected':''}>${p.name}</option>`).join('')}</select>
+        <input id="retReason" placeholder="Defect reason (e.g., Factory-defective cell)" style="margin-bottom:8px;">
+        <button class="btn btn-slate" style="width:100%;" onclick="helperLogReturn()">Log For Supplier Return</button>
+      </div>
+      <div class="p-card"><b>Recent Returns</b>${state.returnsLog.map(r=>`<div style="margin-top:6px;border-top:1px solid #f1f5f9;padding-top:4px;"><b>${r.part}</b> (${r.qty} pc)<br><span style="color:#64748b;font-size:10.5px;">${r.reason} &bull; ${r.date}</span></div>`).join('')}</div>`;
+  }
+  const title = state.helperTab==='stock' ? 'My Stock Tasks' : state.helperTab==='deliveries' ? `&larr; Stock In: ${part.name.split('(')[0].trim()}` : 'Defective Returns';
+  return `
+  <div class="phone-stage"><div class="phone">
+    <div class="phone-bar"><span>${title}</span><span>Helper</span></div>
+    <div class="phone-body">${body}</div>
+    <div class="phone-nav">
+      <button class="${state.helperTab==='stock'?'active':''}" onclick="state.helperTab='stock';render()">Stock</button>
+      <button class="${state.helperTab==='deliveries'?'active':''}" onclick="state.helperTab='deliveries';render()">Deliveries</button>
+      <button class="${state.helperTab==='returns'?'active':''}" onclick="state.helperTab='returns';render()">Returns</button>
+    </div>
+  </div></div>`;
+}
+
+function helperConfirmIn() {
+  const part = state.parts.find(p => p.id === state.helperSelectedId);
+  if (!part || !Number.isInteger(state.helperQty) || state.helperQty < 1) return toast('Enter a valid delivery quantity.');
+  const dr = (document.getElementById('drNo')?.value || '').trim();
+  if (!dr) return toast('Enter the supplier delivery receipt number.');
+  part.stock += state.helperQty;
+  state.helperTab = 'stock';
+  render();
+  toast(`Added +${state.helperQty} ${part.unit} to ${part.name}! New stock: ${part.stock}`);
+}
+
+function helperLogReturn() {
+  const pid = parseInt(document.getElementById('retPart').value, 10);
+  const reason = document.getElementById('retReason').value.trim() || 'Factory-defective cell';
+  const part = state.parts.find(p => p.id === pid);
+  if (part.stock > 0) part.stock--;
+  state.returnsLog.unshift({ part: part.name, qty: 1, reason, date: 'Dec 5, 2026' });
+  render();
+  toast(`Logged ${part.name} for supplier return!`);
+}
+
+// ==================== MASTER RENDER ====================
+function render() {
+  const app = document.getElementById('app');
+  const focusedId = document.activeElement?.id;
+  const selection = focusedId && typeof document.activeElement.selectionStart === 'number'
+    ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+  if (!state.role) { app.innerHTML = renderLogin(); return; }
+  if (state.role === 'staff') {
+    const body = state.viewMode === 'mobile' ? renderStaffMobile()
+      : state.tab === 'pos' ? renderPOSWeb()
+      : state.tab === 'utang_pay' ? renderStaffUtangPayWeb()
+      : renderPartsLookupWeb();
+    app.innerHTML = renderStaffTopbar() + body;
+  } else if (state.role === 'owner') {
+    const body = state.viewMode === 'mobile' ? renderOwnerMobile()
+      : state.tab === 'dashboard' ? renderOwnerDashboardWeb()
+      : state.tab === 'utang_list' ? renderOwnerUtangListWeb()
+      : state.tab === 'daily_tally' ? renderOwnerDailyTallyWeb()
+      : state.tab === 'expenses' ? renderOwnerExpensesWeb()
+      : renderOwnerUsersWeb();
+    app.innerHTML = renderOwnerTopbar() + body;
+  } else {
+    const body = state.viewMode === 'mobile' ? renderHelperMobile() : renderHelperWeb();
+    app.innerHTML = renderHelperTopbar() + body;
+  }
+  if (focusedId) {
+    const next = document.getElementById(focusedId);
+    if (next) {
+      next.focus();
+      if (selection && typeof next.setSelectionRange === 'function') next.setSelectionRange(...selection);
+    }
+  }
+}
+
+render();
+</script>
+</body>
+</html>
